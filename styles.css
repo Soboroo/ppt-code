@@ -1,0 +1,278 @@
+:root {
+  --ink: #1c1915;
+  --muted: #6b6258;
+  --paper: #f3eee4;
+  --panel: #fffaf2;
+  --line: #ddd2c2;
+  --accent: #c45c26;
+  --accent-ink: #fff8f1;
+  --forest: #2f5d50;
+  --shadow: 0 18px 40px rgba(48, 36, 22, 0.12);
+  --mono: "IBM Plex Mono", Consolas, Menlo, monospace;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(196, 92, 38, 0.12), transparent 28%),
+    linear-gradient(180deg, #efe6d6 0%, var(--paper) 42%, #e7dfd1 100%);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+body {
+  padding: 32px 20px 56px;
+}
+
+.page {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.top {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 46rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.toolbar,
+.pane,
+.guide,
+.actions {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 16px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+
+.toolbar label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toolbar select,
+.toolbar input[type="number"] {
+  min-width: 112px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 14px var(--sans);
+}
+
+.toolbar .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.pane-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pane-head h2 {
+  font-size: 15px;
+}
+
+.hint,
+.note,
+.status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+  padding: 16px;
+  border: 0;
+  resize: vertical;
+  background: #fffdf8;
+  color: var(--ink);
+  font: 14px/1.6 var(--mono);
+}
+
+textarea:focus {
+  outline: none;
+}
+
+.slide-stage {
+  flex: 1;
+  padding: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 40%),
+    #d9cfc0;
+}
+
+.preview {
+  min-height: 100%;
+  overflow: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(28, 25, 21, 0.18);
+}
+
+.preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.preview td {
+  vertical-align: top;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 18px;
+}
+
+button {
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font: 600 14px var(--sans);
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.secondary {
+  background: var(--forest);
+  color: #f4fff9;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.guide {
+  margin-top: 18px;
+  padding: 20px 22px 18px;
+  border-radius: 18px;
+}
+
+.guide h2 {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.guide ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #fff;
+  font: 12px var(--mono);
+}
+
+.status.ok {
+  color: var(--forest);
+}
+
+.status.err {
+  color: #9b2c2c;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+}
