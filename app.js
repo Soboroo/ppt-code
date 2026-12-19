@@ -166,7 +166,9 @@ const els = {
   tabSize: document.getElementById("tabSize"),
   lineNumbers: document.getElementById("lineNumbers"),
   trimLines: document.getElementById("trimLines"),
-  preview: document.getElementById("preview"),
+  editor: document.getElementById("editor"),
+  gutter: document.getElementById("gutter"),
+  highlight: document.getElementById("highlight"),
   detectLabel: document.getElementById("detectLabel"),
   status: document.getElementById("status"),
   copyPpt: document.getElementById("copyPpt"),
@@ -286,7 +288,6 @@ function flattenTokens(html, theme) {
   }
 
   walk(root, theme.foreground);
-  if (lines.length > 1 && lines[lines.length - 1].length === 0) lines.pop();
   return lines;
 }
 
@@ -294,9 +295,9 @@ function toNbsp(text) {
   return escapeHtml(text).replace(/ /g, "&nbsp;");
 }
 
-function buildModel() {
+function buildModel(raw = els.source.value, normalize = true) {
   const theme = currentTheme();
-  const code = normalizeCode(els.source.value);
+  const code = normalize ? normalizeCode(raw) : raw.replace(/\r\n/g, "\n");
   const highlighted = highlightCode(code);
   const lines = flattenTokens(highlighted.html, theme);
   return {
@@ -310,34 +311,64 @@ function buildModel() {
   };
 }
 
-function renderPreview(model) {
-  const { theme, lines, font, fontSize, showLineNumbers } = model;
-  const rows = lines
-    .map((tokens, index) => {
-      const code = tokens
-        .map(
-          (token) =>
-            `<span style="color:${token.color}">${toNbsp(token.text) || "&nbsp;"}</span>`
-        )
-        .join("");
-      const number = showLineNumbers
-        ? `<td style="color:${theme.lineNumber};padding:0 14px 0 12px;text-align:right;user-select:none;white-space:pre;">${index + 1}</td>`
-        : "";
-      return `<tr>${number}<td style="padding:0 16px 0 ${showLineNumbers ? "0" : "16px"};white-space:pre;">${code || "&nbsp;"}</td></tr>`;
-    })
-    .join("");
+function lineHtml(tokens) {
+  return (
+    tokens
+      .map((token) => `<span style="color:${token.color}">${escapeHtml(token.text)}</span>`)
+      .join("") || "&nbsp;"
+  );
+}
 
-  els.preview.style.background = theme.background;
-  els.preview.style.color = theme.foreground;
-  els.preview.style.fontFamily = font;
-  els.preview.style.fontSize = `${fontSize}px`;
-  els.preview.style.lineHeight = "1.55";
-  els.preview.innerHTML = `<table>${rows}</table>`;
+function applyEditorChrome(model) {
+  const { theme, font, fontSize, showLineNumbers } = model;
+  const tabSize = String(Number(els.tabSize.value) || 4);
+  const shared = {
+    fontFamily: font,
+    fontSize: `${fontSize}px`,
+    lineHeight: "1.55",
+    tabSize,
+  };
+
+  els.editor.style.background = theme.background;
+  els.editor.style.color = theme.foreground;
+  els.gutter.style.display = showLineNumbers ? "block" : "none";
+  els.gutter.style.color = theme.lineNumber;
+  els.source.style.caretColor = theme.foreground;
+  els.source.style.paddingLeft = "16px";
+  let placeholderStyle = document.getElementById("placeholderStyle");
+  if (!placeholderStyle) {
+    placeholderStyle = document.createElement("style");
+    placeholderStyle.id = "placeholderStyle";
+    document.head.appendChild(placeholderStyle);
+  }
+  placeholderStyle.textContent = `.editor textarea::placeholder { color: ${theme.lineNumber}; }`;
+
+  [els.gutter, els.highlight, els.source].forEach((node) => {
+    Object.assign(node.style, shared);
+  });
+}
+
+function renderEditor(model) {
+  const { lines, showLineNumbers } = model;
+  applyEditorChrome(model);
+  els.highlight.innerHTML = lines
+    .map((tokens) => `<div class="code-line">${lineHtml(tokens)}</div>`)
+    .join("");
+  els.gutter.innerHTML = showLineNumbers
+    ? lines.map((_, index) => `<div>${index + 1}</div>`).join("")
+    : "";
 
   const detected = LANGUAGES.find(([value]) => value === model.language);
   const label = detected ? detected[1] : model.language;
   els.detectLabel.textContent =
     els.language.value === "auto" ? `감지된 언어: ${label}` : `언어: ${label}`;
+  syncScroll();
+}
+
+function syncScroll() {
+  els.highlight.scrollTop = els.source.scrollTop;
+  els.highlight.scrollLeft = els.source.scrollLeft;
+  els.gutter.scrollTop = els.source.scrollTop;
 }
 
 function pptHtml(model) {
@@ -526,7 +557,17 @@ function canvasBlob(canvas) {
 }
 
 function refresh() {
-  renderPreview(buildModel());
+  renderEditor(buildModel(els.source.value, false));
+}
+
+function insertTab(event) {
+  if (event.key !== "Tab") return;
+  event.preventDefault();
+  const start = els.source.selectionStart;
+  const end = els.source.selectionEnd;
+  const spaces = " ".repeat(Number(els.tabSize.value) || 4);
+  els.source.setRangeText(spaces, start, end, "end");
+  refresh();
 }
 
 async function copyForPowerPoint() {
@@ -575,6 +616,10 @@ async function downloadImage() {
   els.trimLines,
 ].forEach((el) => el.addEventListener("input", refresh));
 
+els.source.addEventListener("scroll", syncScroll);
+els.source.addEventListener("keydown", insertTab);
+els.source.addEventListener("compositionend", refresh);
+
 els.copyPpt.addEventListener("click", copyForPowerPoint);
 els.copyImage.addEventListener("click", copyImage);
 els.downloadImage.addEventListener("click", downloadImage);
@@ -582,6 +627,7 @@ els.loadSample.addEventListener("click", () => {
   els.source.value = SAMPLE;
   els.language.value = "python";
   refresh();
+  els.source.focus();
 });
 
 document.addEventListener("keydown", (event) => {

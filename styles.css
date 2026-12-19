@@ -123,14 +123,14 @@ h1 {
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 18px;
 }
 
 .pane {
   display: flex;
   flex-direction: column;
-  min-height: 460px;
+  min-height: 520px;
   border-radius: 20px;
   overflow: hidden;
 }
@@ -148,6 +148,12 @@ h1 {
   font-size: 15px;
 }
 
+.pane-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .hint,
 .note,
 .status {
@@ -156,44 +162,87 @@ h1 {
   font-size: 13px;
 }
 
-textarea {
-  flex: 1;
-  width: 100%;
-  min-height: 400px;
-  padding: 16px;
-  border: 0;
-  resize: vertical;
-  background: #fffdf8;
-  color: var(--ink);
-  font: 14px/1.6 var(--mono);
-}
-
-textarea:focus {
-  outline: none;
-}
-
 .slide-stage {
   flex: 1;
+  display: flex;
   padding: 18px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 40%),
     #d9cfc0;
 }
 
-.preview {
-  min-height: 100%;
-  overflow: auto;
+.editor {
+  display: flex;
+  flex: 1;
+  min-height: 440px;
+  overflow: hidden;
   border-radius: 8px;
   box-shadow: 0 10px 24px rgba(28, 25, 21, 0.18);
 }
 
-.preview table {
-  width: 100%;
-  border-collapse: collapse;
+.gutter,
+.highlight,
+.editor textarea {
+  margin: 0;
+  border: 0;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
 }
 
-.preview td {
-  vertical-align: top;
+.gutter {
+  flex: 0 0 auto;
+  overflow: hidden;
+  padding: 16px 12px 16px 14px;
+  text-align: right;
+  user-select: none;
+}
+
+.gutter div {
+  min-height: 1.55em;
+}
+
+.code-layer {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.highlight,
+.editor textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  overflow: auto;
+  background: transparent;
+  line-height: 1.55;
+}
+
+.highlight {
+  pointer-events: none;
+}
+
+.highlight .code-line {
+  min-height: 1.55em;
+}
+
+.editor textarea {
+  resize: none;
+  color: transparent;
+  caret-color: #d4d4d4;
+  outline: none;
+}
+
+.editor textarea::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.editor textarea::selection {
+  background: rgba(120, 170, 255, 0.35);
+  color: transparent;
 }
 
 .actions {
@@ -268,11 +317,12 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-
   h1 {
     font-size: 28px;
+  }
+
+  .pane-head,
+  .pane-tools {
+    flex-wrap: wrap;
   }
 }

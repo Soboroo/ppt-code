@@ -28,7 +28,7 @@
           </div>
         </div>
         <p class="lede">
-          코드를 붙여 넣으면 색과 고정폭 글꼴을 입혀 둡니다.
+          코드를 붙여 넣으면 같은 화면에서 색과 고정폭 글꼴이 바로 입혀집니다.
           <strong>파워포인트용 복사</strong>를 누른 뒤 슬라이드에 붙여 넣으면 서식이 유지됩니다.
         </p>
       </header>
@@ -63,30 +63,32 @@
         </label>
         <label class="check">
           <input id="trimLines" type="checkbox" checked />
-          줄 끝 공백 제거
+          복사할 때 줄 끝 공백 제거
         </label>
       </section>
 
       <main class="workspace">
         <section class="pane">
           <div class="pane-head">
-            <h2>원본 코드</h2>
-            <button type="button" class="ghost" id="loadSample">예시 넣기</button>
-          </div>
-          <textarea
-            id="source"
-            spellcheck="false"
-            placeholder="여기에 코드를 붙여 넣으세요."
-          ></textarea>
-        </section>
-
-        <section class="pane preview-pane">
-          <div class="pane-head">
-            <h2>미리보기</h2>
-            <p id="detectLabel" class="hint">언어를 자동으로 감지합니다.</p>
+            <h2>코드</h2>
+            <div class="pane-tools">
+              <p id="detectLabel" class="hint">언어를 자동으로 감지합니다.</p>
+              <button type="button" class="ghost" id="loadSample">예시 넣기</button>
+            </div>
           </div>
           <div class="slide-stage">
-            <div id="preview" class="preview" aria-live="polite"></div>
+            <div id="editor" class="editor">
+              <div id="gutter" class="gutter" aria-hidden="true"></div>
+              <div class="code-layer">
+                <pre id="highlight" class="highlight" aria-hidden="true"></pre>
+                <textarea
+                  id="source"
+                  spellcheck="false"
+                  wrap="off"
+                  placeholder="여기에 코드를 붙여 넣으세요."
+                ></textarea>
+              </div>
+            </div>
           </div>
         </section>
       </main>
@@ -101,10 +103,10 @@
       <section class="guide">
         <h2>붙여 넣는 방법</h2>
         <ol>
-          <li>미리보기가 마음에 들면 <strong>파워포인트용 복사</strong>를 누릅니다.</li>
+          <li>코드 화면이 마음에 들면 <strong>파워포인트용 복사</strong>를 누릅니다.</li>
           <li>파워포인트에서 텍스트 상자를 만들고 붙여 넣습니다. Mac은 <kbd>⌘</kbd>+<kbd>V</kbd>, Windows는 <kbd>Ctrl</kbd>+<kbd>V</kbd>입니다.</li>
           <li>붙여 넣기 옵션이 보이면 <strong>원본 서식 유지</strong>를 고릅니다.</li>
-          <li>어두운 테마를 썼다면 텍스트 상자 채우기를 미리보기와 같은 배경색으로 맞춥니다.</li>
+          <li>어두운 테마를 썼다면 텍스트 상자 채우기를 코드 화면과 같은 배경색으로 맞춥니다.</li>
         </ol>
         <p class="note">
           일부 파워포인트 버전은 HTML 붙여 넣기에서 배경색을 빼먹습니다. 그때는
