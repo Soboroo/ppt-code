@@ -371,6 +371,10 @@ function syncScroll() {
   els.gutter.scrollTop = els.source.scrollTop;
 }
 
+function lineNumberAt(model, index) {
+  return (model.lineStart || 1) + index;
+}
+
 function pptHtml(model) {
   const { theme, lines, font, fontSize, showLineNumbers } = model;
   const pt = Math.max(10, fontSize);
@@ -383,7 +387,7 @@ function pptHtml(model) {
         )
         .join("");
       const number = showLineNumbers
-        ? `<td style="font-family:${font};font-size:${pt}pt;color:${theme.lineNumber};padding:0 10pt 0 8pt;text-align:right;white-space:nowrap;background:${theme.background};">${index + 1}</td>`
+        ? `<td style="font-family:${font};font-size:${pt}pt;color:${theme.lineNumber};padding:0 10pt 0 8pt;text-align:right;white-space:nowrap;background:${theme.background};">${lineNumberAt(model, index)}</td>`
         : "";
       return `<tr>${number}<td style="font-family:${font};font-size:${pt}pt;color:${theme.foreground};padding:0 10pt 0 ${showLineNumbers ? "0" : "10pt"};white-space:pre;background:${theme.background};mso-line-height-rule:exactly;line-height:${Math.round(pt * 1.35)}pt;">${spans || "&nbsp;"}</td></tr>`;
     })
@@ -450,7 +454,7 @@ function pptRtf(model) {
   const body = lines
     .map((tokens, lineIndex) => {
       const number = showLineNumbers
-        ? `\\cf${idx(theme.lineNumber)} ${String(lineIndex + 1).padStart(String(lines.length).length, " ")}  `
+        ? `\\cf${idx(theme.lineNumber)} ${String(lineNumberAt(model, lineIndex)).padStart(String(lineNumberAt(model, lines.length - 1)).length, " ")}  `
         : "";
       const content = tokens
         .map((token) => `\\cf${idx(token.color)} ${rtfEscape(token.text)}`)
@@ -516,7 +520,7 @@ function drawImage(model) {
   const ctx = canvas.getContext("2d");
   ctx.font = `${fontSize}px ${font}`;
   const charWidth = ctx.measureText("M").width;
-  const digits = String(lines.length).length;
+  const digits = String(lineNumberAt(model, lines.length - 1)).length;
   const gutter = showLineNumbers ? charWidth * (digits + 2) : 0;
   const longest = lines.reduce((max, tokens) => {
     const width = tokens.reduce((sum, token) => sum + ctx.measureText(token.text).width, 0);
@@ -536,7 +540,7 @@ function drawImage(model) {
     if (showLineNumbers) {
       ctx.fillStyle = theme.lineNumber;
       ctx.textAlign = "right";
-      ctx.fillText(String(index + 1), padX + gutter - charWidth, y);
+      ctx.fillText(String(lineNumberAt(model, index)), padX + gutter - charWidth, y);
       ctx.textAlign = "left";
     }
     let x = padX + gutter;
@@ -568,6 +572,99 @@ function insertTab(event) {
   const spaces = " ".repeat(Number(els.tabSize.value) || 4);
   els.source.setRangeText(spaces, start, end, "end");
   refresh();
+}
+
+function lineOffset(text, index) {
+  return index - text.lastIndexOf("\n", index - 1) - 1;
+}
+
+function clipTokens(tokens, from, to) {
+  let pos = 0;
+  const out = [];
+  tokens.forEach((token) => {
+    const next = pos + token.text.length;
+    const start = Math.max(from, pos);
+    const end = Math.min(to, next);
+    if (start < end) {
+      out.push({
+        text: token.text.slice(start - pos, end - pos),
+        color: token.color,
+      });
+    }
+    pos = next;
+  });
+  return out;
+}
+
+function expandTabs(tokens, tabSize) {
+  const spaces = " ".repeat(tabSize);
+  return tokens.map((token) => ({
+    text: token.text.replace(/\t/g, spaces),
+    color: token.color,
+  }));
+}
+
+function selectionModel() {
+  const start = els.source.selectionStart;
+  const end = els.source.selectionEnd;
+  if (start === end) return null;
+
+  const raw = els.source.value.replace(/\r\n/g, "\n");
+  const full = buildModel(raw, false);
+  const selected = raw.slice(start, end);
+  const startLine = raw.slice(0, start).split("\n").length - 1;
+  const tabSize = Number(els.tabSize.value) || 4;
+  const selectedLines = selected.split("\n");
+
+  const lines = selectedLines.map((lineText, index) => {
+    const sourceLine = full.lines[startLine + index] || [];
+    const from = index === 0 ? lineOffset(raw, start) : 0;
+    const clipped = clipTokens(sourceLine, from, from + lineText.length);
+    const joined = clipped.map((token) => token.text).join("");
+    const tokens =
+      joined === lineText
+        ? clipped
+        : [{ text: lineText, color: full.theme.foreground }];
+    return expandTabs(tokens, tabSize);
+  });
+
+  return {
+    ...full,
+    code: lines.map((tokens) => tokens.map((token) => token.text).join("")).join("\n"),
+    lines,
+    lineStart: startLine + 1,
+  };
+}
+
+function writeFormattedClipboard(event, model) {
+  if (!event.clipboardData) return false;
+  event.preventDefault();
+  event.clipboardData.setData("text/plain", model.code);
+  event.clipboardData.setData("text/html", pptHtml(model));
+  try {
+    event.clipboardData.setData("text/rtf", pptRtf(model));
+  } catch {
+    // Some browsers block the RTF MIME type.
+  }
+  return true;
+}
+
+function onEditorCopy(event) {
+  const model = selectionModel();
+  if (!model) return;
+  if (!writeFormattedClipboard(event, model)) return;
+  setStatus("선택한 코드를 서식과 함께 복사했습니다. 파워포인트에 붙여 넣으세요.", "ok");
+}
+
+function onEditorCut(event) {
+  const model = selectionModel();
+  if (!model) return;
+  if (!writeFormattedClipboard(event, model)) return;
+  const start = els.source.selectionStart;
+  const end = els.source.selectionEnd;
+  els.source.setRangeText("", start, end, "start");
+  refresh();
+  setStatus("선택한 코드를 서식과 함께 잘라냈습니다.", "ok");
 }
 
 async function copyForPowerPoint() {
@@ -619,6 +716,8 @@ async function downloadImage() {
 els.source.addEventListener("scroll", syncScroll);
 els.source.addEventListener("keydown", insertTab);
 els.source.addEventListener("compositionend", refresh);
+els.source.addEventListener("copy", onEditorCopy);
+els.source.addEventListener("cut", onEditorCut);
 
 els.copyPpt.addEventListener("click", copyForPowerPoint);
 els.copyImage.addEventListener("click", copyImage);
