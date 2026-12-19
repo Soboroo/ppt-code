@@ -42,10 +42,37 @@ body {
   margin-bottom: 24px;
 }
 
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .brand {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 14px var(--sans);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.repo-link:hover {
+  border-color: #cbbba6;
+  background: #fff;
 }
 
 .eyebrow {
@@ -322,7 +349,8 @@ kbd {
   }
 
   .pane-head,
-  .pane-tools {
+  .pane-tools,
+  .top-bar {
     flex-wrap: wrap;
   }
 }
