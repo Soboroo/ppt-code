@@ -1,6 +1,6 @@
 const LANGUAGES = [
-  ["auto", "자동 감지"],
-  ["plaintext", "일반 텍스트"],
+  ["auto", "auto"],
+  ["plaintext", "plaintext"],
   ["python", "Python"],
   ["javascript", "JavaScript"],
   ["typescript", "TypeScript"],
@@ -180,15 +180,75 @@ const els = {
   openLicenses: document.getElementById("openLicenses"),
   closeLicenses: document.getElementById("closeLicenses"),
   licenseDialog: document.getElementById("licenseDialog"),
+  uiLanguage: document.getElementById("uiLanguage"),
 };
 
+let currentUiLanguage = initialUiLanguage();
+let lastStatus = null;
+
+function t(key, vars) {
+  const table = I18N[currentUiLanguage] || I18N.en;
+  let text = table[key] || I18N.en[key] || key;
+  if (vars) {
+    Object.entries(vars).forEach(([name, value]) => {
+      text = text.replaceAll(`{${name}}`, value);
+    });
+  }
+  return text;
+}
+
+function languageLabel(value) {
+  if (value === "auto" || value === "plaintext") return t(value);
+  const found = LANGUAGES.find(([id]) => id === value);
+  return found ? found[1] : value;
+}
+
 function fillSelect(select, entries) {
+  const previous = select.value;
   select.innerHTML = entries
     .map(([value, label]) => `<option value="${value}">${label}</option>`)
     .join("");
+  if ([...select.options].some((option) => option.value === previous)) {
+    select.value = previous;
+  }
 }
 
-fillSelect(els.language, LANGUAGES);
+function fillLanguageSelect() {
+  fillSelect(
+    els.language,
+    LANGUAGES.map(([value, label]) => [value, languageLabel(value) || label])
+  );
+}
+
+function applyUiLanguage(lang, persist) {
+  currentUiLanguage = UI_LANGUAGES.includes(lang) ? lang : "en";
+  if (persist) saveUiLanguage(currentUiLanguage);
+  document.documentElement.lang = currentUiLanguage;
+  document.title = t("pageTitle");
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.setAttribute("content", t("description"));
+  els.uiLanguage.value = currentUiLanguage;
+  els.uiLanguage.setAttribute("aria-label", t("uiLanguage"));
+
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = t(node.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((node) => {
+    node.innerHTML = t(node.getAttribute("data-i18n-html"));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.setAttribute("placeholder", t(node.getAttribute("data-i18n-placeholder")));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+    node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+  });
+
+  fillLanguageSelect();
+  if (lastStatus) setStatus(lastStatus.key, lastStatus.kind, lastStatus.vars);
+}
+
+els.uiLanguage.value = currentUiLanguage;
+applyUiLanguage(currentUiLanguage, false);
 fillSelect(
   els.theme,
   Object.entries(THEMES).map(([value, theme]) => [value, theme.label])
@@ -207,8 +267,9 @@ function fontStack() {
   return `'${els.font.value}', Consolas, Menlo, 'Courier New', monospace`;
 }
 
-function setStatus(message, kind) {
-  els.status.textContent = message;
+function setStatus(key, kind, vars) {
+  lastStatus = key ? { key, kind, vars } : null;
+  els.status.textContent = key ? t(key, vars) : "";
   els.status.className = `status${kind ? ` ${kind}` : ""}`;
 }
 
@@ -364,10 +425,9 @@ function renderEditor(model) {
     ? lines.map((_, index) => `<div>${index + 1}</div>`).join("")
     : "";
 
-  const detected = LANGUAGES.find(([value]) => value === model.language);
-  const label = detected ? detected[1] : model.language;
+  const label = languageLabel(model.language);
   els.detectLabel.textContent =
-    els.language.value === "auto" ? `감지된 언어: ${label}` : `언어: ${label}`;
+    els.language.value === "auto" ? t("detected", { label }) : t("languageIs", { label });
   resizeEditor();
   syncScroll();
 }
@@ -602,7 +662,7 @@ function drawImage(model) {
 
 function canvasBlob(canvas) {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("PNG 생성 실패"))), "image/png");
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t("pngFailed")))), "image/png");
   });
 }
 
@@ -699,7 +759,7 @@ function onEditorCopy(event) {
   const model = selectionModel();
   if (!model) return;
   if (!writeFormattedClipboard(event, model)) return;
-  setStatus("선택한 코드를 서식과 함께 복사했습니다. 파워포인트에 붙여 넣으세요.", "ok");
+  setStatus("copiedSelection", "ok");
 }
 
 function onEditorCut(event) {
@@ -710,7 +770,7 @@ function onEditorCut(event) {
   const end = els.source.selectionEnd;
   els.source.setRangeText("", start, end, "start");
   refresh();
-  setStatus("선택한 코드를 서식과 함께 잘라냈습니다.", "ok");
+  setStatus("cutSelection", "ok");
 }
 
 async function copyForPowerPoint() {
@@ -721,9 +781,9 @@ async function copyForPowerPoint() {
     if (!copyWithCopyEvent(model.code, html, rtf)) {
       await copyWithClipboardApi(model.code, html, rtf);
     }
-    setStatus("복사했습니다. 파워포인트 텍스트 상자에 붙여 넣고 원본 서식 유지를 선택하세요.", "ok");
+    setStatus("copiedPpt", "ok");
   } catch (error) {
-    setStatus(`복사에 실패했습니다. 브라우저 권한을 확인해 주세요. (${error.message})`, "err");
+    setStatus("copyFailed", "err", { error: error.message });
   }
 }
 
@@ -731,9 +791,9 @@ async function copyImage() {
   try {
     const blob = await canvasBlob(drawImage(buildModel()));
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    setStatus("코드 이미지를 복사했습니다. 파워포인트에 바로 붙여 넣을 수 있습니다.", "ok");
+    setStatus("copiedImage", "ok");
   } catch (error) {
-    setStatus(`이미지 복사에 실패했습니다. PNG 저장을 이용해 주세요. (${error.message})`, "err");
+    setStatus("imageFailed", "err", { error: error.message });
   }
 }
 
@@ -745,7 +805,7 @@ async function downloadImage() {
   link.download = "slide-code.png";
   link.click();
   URL.revokeObjectURL(url);
-  setStatus("PNG 파일로 저장했습니다.", "ok");
+  setStatus("savedPng", "ok");
 }
 
 [
@@ -787,6 +847,11 @@ els.closeLicenses.addEventListener("click", () => {
 
 els.licenseDialog.addEventListener("click", (event) => {
   if (event.target === els.licenseDialog) els.licenseDialog.close();
+});
+
+els.uiLanguage.addEventListener("change", () => {
+  applyUiLanguage(els.uiLanguage.value, true);
+  refresh();
 });
 
 document.addEventListener("keydown", (event) => {
