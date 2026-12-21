@@ -55,6 +55,12 @@ body {
   gap: 14px;
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .repo-link {
   display: inline-flex;
   align-items: center;
@@ -68,6 +74,7 @@ body {
   font: 600 14px var(--sans);
   text-decoration: none;
   box-shadow: var(--shadow);
+  cursor: pointer;
 }
 
 .repo-link:hover {
@@ -390,6 +397,80 @@ kbd {
   color: #9b2c2c;
 }
 
+.license-dialog {
+  width: min(720px, calc(100% - 32px));
+  max-height: min(84vh, 860px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.license-dialog::backdrop {
+  background: rgba(28, 25, 21, 0.42);
+}
+
+.license-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(84vh, 860px);
+  padding: 20px 22px 22px;
+  overflow: auto;
+}
+
+.license-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.license-head h2 {
+  font-size: 20px;
+}
+
+.license-lede,
+.license-item p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.license-item {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.license-item h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.license-item a {
+  color: var(--accent);
+}
+
+.license-meta {
+  font-weight: 600;
+  color: var(--ink) !important;
+}
+
+.license-text {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 12px/1.55 var(--mono);
+  white-space: pre-wrap;
+}
+
 @media (max-width: 900px) {
   h1 {
     font-size: 28px;
@@ -397,7 +478,8 @@ kbd {
 
   .pane-head,
   .pane-tools,
-  .top-bar {
+  .top-bar,
+  .top-actions {
     flex-wrap: wrap;
   }
 }

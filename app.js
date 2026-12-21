@@ -177,6 +177,9 @@ const els = {
   copyImage: document.getElementById("copyImage"),
   downloadImage: document.getElementById("downloadImage"),
   loadSample: document.getElementById("loadSample"),
+  openLicenses: document.getElementById("openLicenses"),
+  closeLicenses: document.getElementById("closeLicenses"),
+  licenseDialog: document.getElementById("licenseDialog"),
 };
 
 function fillSelect(select, entries) {
@@ -771,6 +774,19 @@ els.loadSample.addEventListener("click", () => {
   els.language.value = "python";
   refresh();
   els.source.focus();
+});
+
+els.openLicenses.addEventListener("click", () => {
+  els.licenseDialog.showModal();
+  els.licenseDialog.querySelector(".license-panel").scrollTop = 0;
+});
+
+els.closeLicenses.addEventListener("click", () => {
+  els.licenseDialog.close();
+});
+
+els.licenseDialog.addEventListener("click", (event) => {
+  if (event.target === els.licenseDialog) els.licenseDialog.close();
 });
 
 document.addEventListener("keydown", (event) => {
