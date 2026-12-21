@@ -392,11 +392,19 @@ button {
   border-radius: 18px;
 }
 
-.trademark {
+.legal {
   margin: 16px 4px 0;
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.55;
+}
+
+.legal p {
+  margin: 0 0 6px;
+}
+
+.legal p:last-child {
+  margin-bottom: 0;
 }
 
 .guide h2 {

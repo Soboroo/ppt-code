@@ -57,6 +57,10 @@ const I18N = {
     savedPng: "PNG 파일로 저장했습니다.",
     pngFailed: "PNG 생성 실패",
     trademark: "PowerPoint는 Microsoft Corporation의 등록 상표입니다.",
+    affiliation:
+      "이 사이트는 Microsoft와 제휴하거나 Microsoft의 보증을 받지 않습니다.",
+    privacy:
+      "붙여 넣은 코드는 브라우저 안에서만 처리되며 이 사이트 서버로 전송되지 않습니다. 화면 글꼴은 Google Fonts에서 불러오므로, 방문 시 IP 주소 등이 Google로 전달될 수 있습니다. 표시 언어 선택은 이 기기의 브라우저에만 저장됩니다.",
   },
   en: {
     pageTitle: "SlideCode — Code formatting for PowerPoint",
@@ -113,6 +117,10 @@ const I18N = {
     savedPng: "Saved a PNG file.",
     pngFailed: "PNG creation failed",
     trademark: "PowerPoint is a registered trademark of Microsoft Corporation.",
+    affiliation:
+      "This site is not affiliated with Microsoft and is not endorsed by Microsoft.",
+    privacy:
+      "Pasted code is processed only in your browser and is not sent to this site's server. Interface fonts are loaded from Google Fonts, so your IP address and similar request data may be sent to Google. The display language choice is stored only in this browser.",
   },
   ja: {
     pageTitle: "スライドコード — PowerPoint向けコード書式",
@@ -169,6 +177,10 @@ const I18N = {
     savedPng: "PNGファイルを保存しました。",
     pngFailed: "PNGの生成に失敗しました",
     trademark: "PowerPoint は Microsoft Corporation の登録商標です。",
+    affiliation:
+      "このサイトは Microsoft と提携しておらず、Microsoft の保証も受けていません。",
+    privacy:
+      "貼り付けたコードはブラウザ内だけで処理され、このサイトのサーバーには送信されません。画面のフォントは Google Fonts から読み込むため、アクセス時に IP アドレスなどが Google に送信されることがあります。表示言語の選択はこの端末のブラウザにのみ保存されます。",
   },
 };
 
