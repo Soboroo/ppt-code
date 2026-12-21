@@ -169,6 +169,8 @@ const els = {
   editor: document.getElementById("editor"),
   gutter: document.getElementById("gutter"),
   highlight: document.getElementById("highlight"),
+  hscroll: document.getElementById("hscroll"),
+  hscrollSpacer: document.getElementById("hscrollSpacer"),
   detectLabel: document.getElementById("detectLabel"),
   status: document.getElementById("status"),
   copyPpt: document.getElementById("copyPpt"),
@@ -331,6 +333,7 @@ function applyEditorChrome(model) {
 
   els.editor.style.background = theme.background;
   els.editor.style.color = theme.foreground;
+  els.hscroll.style.background = theme.background;
   els.gutter.style.display = showLineNumbers ? "block" : "none";
   els.gutter.style.color = theme.lineNumber;
   els.source.style.caretColor = theme.foreground;
@@ -362,13 +365,53 @@ function renderEditor(model) {
   const label = detected ? detected[1] : model.language;
   els.detectLabel.textContent =
     els.language.value === "auto" ? `감지된 언어: ${label}` : `언어: ${label}`;
+  resizeEditor();
   syncScroll();
+}
+
+function resizeEditor() {
+  els.highlight.style.height = "auto";
+  const contentHeight = Math.max(440, Math.ceil(els.highlight.scrollHeight));
+  els.editor.style.height = `${contentHeight}px`;
+  els.highlight.style.height = "100%";
+  els.source.style.height = "100%";
+  updateHScroll();
+  if (els.hscroll.classList.contains("visible")) {
+    els.editor.style.height = `${contentHeight + els.hscroll.offsetHeight}px`;
+  }
+
+  if (!els.lineNumbers.checked) return;
+  const codeLines = els.highlight.querySelectorAll(".code-line");
+  const gutterLines = els.gutter.children;
+  codeLines.forEach((line, index) => {
+    if (!gutterLines[index]) return;
+    gutterLines[index].style.height = `${line.getBoundingClientRect().height}px`;
+    gutterLines[index].style.minHeight = "0";
+  });
+}
+
+function updateHScroll() {
+  const overflow = els.source.scrollWidth - els.source.clientWidth;
+  const needsScroll = overflow > 1;
+  els.hscroll.classList.toggle("visible", needsScroll);
+  if (!needsScroll) {
+    els.hscrollSpacer.style.width = "0px";
+    return;
+  }
+  els.hscrollSpacer.style.width = `${els.hscroll.clientWidth + overflow}px`;
+  els.hscroll.scrollLeft = els.source.scrollLeft;
 }
 
 function syncScroll() {
   els.highlight.scrollTop = els.source.scrollTop;
   els.highlight.scrollLeft = els.source.scrollLeft;
   els.gutter.scrollTop = els.source.scrollTop;
+  els.hscroll.scrollLeft = els.source.scrollLeft;
+}
+
+function syncFromHScroll() {
+  els.source.scrollLeft = els.hscroll.scrollLeft;
+  els.highlight.scrollLeft = els.hscroll.scrollLeft;
 }
 
 function lineNumberAt(model, index) {
@@ -714,6 +757,7 @@ async function downloadImage() {
 ].forEach((el) => el.addEventListener("input", refresh));
 
 els.source.addEventListener("scroll", syncScroll);
+els.hscroll.addEventListener("scroll", syncFromHScroll);
 els.source.addEventListener("keydown", insertTab);
 els.source.addEventListener("compositionend", refresh);
 els.source.addEventListener("copy", onEditorCopy);
@@ -735,5 +779,7 @@ document.addEventListener("keydown", (event) => {
     copyForPowerPoint();
   }
 });
+
+window.addEventListener("resize", resizeEditor);
 
 refresh();

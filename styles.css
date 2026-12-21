@@ -200,11 +200,51 @@ h1 {
 
 .editor {
   display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 440px;
   overflow: hidden;
   border-radius: 8px;
   box-shadow: 0 10px 24px rgba(28, 25, 21, 0.18);
+}
+
+.editor-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hscroll {
+  display: none;
+  flex: 0 0 14px;
+  height: 14px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 127, 127, 0.7) transparent;
+}
+
+.hscroll.visible {
+  display: block;
+}
+
+.hscroll-spacer {
+  height: 1px;
+}
+
+.hscroll::-webkit-scrollbar {
+  height: 12px;
+}
+
+.hscroll::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.72);
+  border-radius: 999px;
+}
+
+.hscroll::-webkit-scrollbar-track {
+  background: rgba(127, 127, 127, 0.16);
 }
 
 .gutter,
@@ -243,9 +283,16 @@ h1 {
   width: 100%;
   height: 100%;
   padding: 16px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
   background: transparent;
   line-height: 1.55;
+  scrollbar-width: none;
+}
+
+.highlight::-webkit-scrollbar,
+.editor textarea::-webkit-scrollbar {
+  display: none;
 }
 
 .highlight {
