@@ -392,6 +392,13 @@ button {
   border-radius: 18px;
 }
 
+.trademark {
+  margin: 16px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .guide h2 {
   margin-bottom: 10px;
   font-size: 16px;

@@ -3,13 +3,13 @@ const UI_LANGUAGE_KEY = "ppt-code-ui-lang";
 
 const I18N = {
   ko: {
-    pageTitle: "슬라이드코드 — 파워포인트용 코드 서식",
+    pageTitle: "슬라이드코드 — PowerPoint용 코드 서식",
     description:
-      "코드를 붙여 넣으면 문법 강조, 고정폭 글꼴, 들여쓰기를 적용해 파워포인트에 서식 그대로 붙일 수 있게 복사합니다.",
+      "코드를 붙여 넣으면 문법 강조, 고정폭 글꼴, 들여쓰기를 적용해 PowerPoint에 서식 그대로 붙일 수 있게 복사합니다.",
     brand: "슬라이드코드",
     uiLanguage: "표시 언어",
     licenses: "라이선스",
-    lede: "코드를 붙여 넣으면 같은 화면에서 색과 고정폭 글꼴이 바로 입혀집니다. 에디터에서 긁어 복사하거나 <strong>파워포인트용 복사</strong>를 누른 뒤 슬라이드에 붙여 넣으면 서식이 유지됩니다.",
+    lede: "코드를 붙여 넣으면 같은 화면에서 색과 고정폭 글꼴이 바로 입혀집니다. 에디터에서 긁어 복사하거나 <strong>PowerPoint용 복사</strong>를 누른 뒤 슬라이드에 붙여 넣으면 서식이 유지됩니다.",
     toolbarAria: "서식 옵션",
     codeLanguage: "언어",
     theme: "테마",
@@ -24,18 +24,18 @@ const I18N = {
     detectHint: "언어를 자동으로 감지합니다.",
     loadSample: "예시 넣기",
     placeholder: "여기에 코드를 붙여 넣으세요.",
-    copyPpt: "파워포인트용 복사",
+    copyPpt: "PowerPoint용 복사",
     copyImage: "이미지로 복사",
     downloadImage: "PNG 저장",
     guideTitle: "붙여 넣는 방법",
     guide1:
-      "코드를 드래그해 복사하거나 <strong>파워포인트용 복사</strong>를 누릅니다. 일부만 골라도 그 부분의 서식이 유지됩니다.",
+      "코드를 드래그해 복사하거나 <strong>PowerPoint용 복사</strong>를 누릅니다. 일부만 골라도 그 부분의 서식이 유지됩니다.",
     guide2:
-      "파워포인트에서 텍스트 상자를 만들고 붙여 넣습니다. Mac은 <kbd>⌘</kbd>+<kbd>V</kbd>, Windows는 <kbd>Ctrl</kbd>+<kbd>V</kbd>입니다.",
+      "PowerPoint에서 텍스트 상자를 만들고 붙여 넣습니다. Mac은 <kbd>⌘</kbd>+<kbd>V</kbd>, Windows는 <kbd>Ctrl</kbd>+<kbd>V</kbd>입니다.",
     guide3: "붙여 넣기 옵션이 보이면 <strong>원본 서식 유지</strong>를 고릅니다.",
     guide4: "어두운 테마를 썼다면 텍스트 상자 채우기를 코드 화면과 같은 배경색으로 맞춥니다.",
     guideNote:
-      "일부 파워포인트 버전은 HTML 붙여 넣기에서 배경색을 빼먹습니다. 그때는 <strong>이미지로 복사</strong>를 쓰면 슬라이드에 그대로 올라갑니다.",
+      "일부 PowerPoint 버전은 HTML 붙여 넣기에서 배경색을 빼먹습니다. 그때는 <strong>이미지로 복사</strong>를 쓰면 슬라이드에 그대로 올라갑니다.",
     licenseTitle: "오픈소스 라이선스",
     close: "닫기",
     licenseLede:
@@ -48,14 +48,15 @@ const I18N = {
     plaintext: "일반 텍스트",
     detected: "감지된 언어: {label}",
     languageIs: "언어: {label}",
-    copiedSelection: "선택한 코드를 서식과 함께 복사했습니다. 파워포인트에 붙여 넣으세요.",
+    copiedSelection: "선택한 코드를 서식과 함께 복사했습니다. PowerPoint에 붙여 넣으세요.",
     cutSelection: "선택한 코드를 서식과 함께 잘라냈습니다.",
-    copiedPpt: "복사했습니다. 파워포인트 텍스트 상자에 붙여 넣고 원본 서식 유지를 선택하세요.",
+    copiedPpt: "복사했습니다. PowerPoint 텍스트 상자에 붙여 넣고 원본 서식 유지를 선택하세요.",
     copyFailed: "복사에 실패했습니다. 브라우저 권한을 확인해 주세요. ({error})",
-    copiedImage: "코드 이미지를 복사했습니다. 파워포인트에 바로 붙여 넣을 수 있습니다.",
+    copiedImage: "코드 이미지를 복사했습니다. PowerPoint에 바로 붙여 넣을 수 있습니다.",
     imageFailed: "이미지 복사에 실패했습니다. PNG 저장을 이용해 주세요. ({error})",
     savedPng: "PNG 파일로 저장했습니다.",
     pngFailed: "PNG 생성 실패",
+    trademark: "PowerPoint는 Microsoft Corporation의 등록 상표입니다.",
   },
   en: {
     pageTitle: "SlideCode — Code formatting for PowerPoint",
@@ -111,6 +112,7 @@ const I18N = {
     imageFailed: "Image copy failed. Use Save PNG. ({error})",
     savedPng: "Saved a PNG file.",
     pngFailed: "PNG creation failed",
+    trademark: "PowerPoint is a registered trademark of Microsoft Corporation.",
   },
   ja: {
     pageTitle: "スライドコード — PowerPoint向けコード書式",
@@ -166,6 +168,7 @@ const I18N = {
     imageFailed: "画像のコピーに失敗しました。PNG保存を使ってください。({error})",
     savedPng: "PNGファイルを保存しました。",
     pngFailed: "PNGの生成に失敗しました",
+    trademark: "PowerPoint は Microsoft Corporation の登録商標です。",
   },
 };
 
