@@ -426,11 +426,17 @@ kbd {
   width: min(720px, calc(100% - 32px));
   max-height: min(84vh, 860px);
   padding: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--panel);
   color: var(--ink);
   box-shadow: var(--shadow);
+}
+
+.license-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .license-dialog::backdrop {
@@ -440,7 +446,8 @@ kbd {
 .license-panel {
   display: flex;
   flex-direction: column;
-  max-height: min(84vh, 860px);
+  min-height: 0;
+  max-height: 100%;
   padding: 20px 22px 22px;
   overflow: auto;
 }
@@ -487,7 +494,7 @@ kbd {
 .license-text {
   margin: 0;
   padding: 12px 14px;
-  overflow: auto;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
